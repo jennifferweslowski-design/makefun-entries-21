@@ -1,31 +1,28 @@
-"""The funniest one-line text a grandma would send."""
+"""A 140-character confession from an over-eager cron job."""
 
-import os
+from pathlib import Path
 
-MESSAGE = (
-    "DEAR, YOUR GRANDPA SAYS HI. HE IS RIGHT HERE. "
-    "HE SAYS HI AGAIN. LOVE, GRANDMA (THIS IS GRANDMA)"
+CONFESSION = (
+    "In my defense, '* * * * *' is just monthly with enthusiasm; "
+    "I have now met every minute of December personally."
 )
-MAX_CHARS = 120
 
 
-def emit(text):
-    if "\n" in text or text != text.strip():
-        raise ValueError("must be one clean line")
-    if not 1 <= len(text) <= MAX_CHARS:
-        raise ValueError(f"line is {len(text)} chars, cap is {MAX_CHARS}")
-    folder = "/output"
-    try:
-        os.makedirs(folder, exist_ok=True)
-        path = os.path.join(folder, "entry.txt")
-        with open(path, "w", encoding="utf-8") as fh:
-            fh.write(text)
-    except OSError:
-        os.makedirs("output", exist_ok=True)
-        with open(os.path.join("output", "entry.txt"), "w", encoding="utf-8") as fh:
-            fh.write(text)
+def write_entry():
+    text = CONFESSION.strip()
+    if text.count("*") != 5:
+        raise SystemExit("the cron expression lost a star")
+    if len(text) > 140 or not text:
+        raise SystemExit(f"bad length: {len(text)}")
+    for folder in (Path("/output"), Path("output")):
+        try:
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / "entry.txt").write_text(text, encoding="utf-8")
+            return text
+        except OSError:
+            continue
+    raise SystemExit("no writable output folder")
 
 
 if __name__ == "__main__":
-    emit(MESSAGE)
-    print(MESSAGE)
+    print(write_entry())
