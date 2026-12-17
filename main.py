@@ -1,28 +1,33 @@
-"""A 140-character confession from an over-eager cron job."""
+"""Exactly three steps to rescue the top layer of scorched rice."""
 
-from pathlib import Path
+import os
 
-CONFESSION = (
-    "In my defense, '* * * * *' is just monthly with enthusiasm; "
-    "I have now met every minute of December personally."
-)
+STEPS = [
+    "1. Off the heat now, lid on, and do not stir or scrape.",
+    "2. Spoon only the pale top rice into a clean bowl, stopping well above the dark layer.",
+    "3. Lay a bread slice on top, lid on 5 minutes to soak up burnt smell, remove it, fluff gently.",
+]
+CAP = 280
 
 
-def write_entry():
-    text = CONFESSION.strip()
-    if text.count("*") != 5:
-        raise SystemExit("the cron expression lost a star")
-    if len(text) > 140 or not text:
-        raise SystemExit(f"bad length: {len(text)}")
-    for folder in (Path("/output"), Path("output")):
+def main():
+    text = " ".join(STEPS)
+    assert len(STEPS) == 3
+    assert 1 <= len(text) <= CAP, len(text)
+    done = False
+    for folder in ("/output", "output"):
         try:
-            folder.mkdir(parents=True, exist_ok=True)
-            (folder / "entry.txt").write_text(text, encoding="utf-8")
-            return text
+            os.makedirs(folder, exist_ok=True)
+            with open(os.path.join(folder, "entry.txt"), "w", encoding="utf-8") as fh:
+                fh.write(text)
+            done = True
+            break
         except OSError:
-            continue
-    raise SystemExit("no writable output folder")
+            pass
+    if not done:
+        raise SystemExit("could not write entry.txt")
+    print(text)
 
 
 if __name__ == "__main__":
-    print(write_entry())
+    main()
