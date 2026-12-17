@@ -1,28 +1,31 @@
-"""One-line excuse for the last Christmas cookie."""
+"""The funniest one-line text a grandma would send."""
 
-from pathlib import Path
+import os
 
-EXCUSE = (
-    "Santa left a note saying 'no more cookies,' so I ate the last "
-    "one out of respect for his doctor's orders."
+MESSAGE = (
+    "DEAR, YOUR GRANDPA SAYS HI. HE IS RIGHT HERE. "
+    "HE SAYS HI AGAIN. LOVE, GRANDMA (THIS IS GRANDMA)"
 )
-LIMIT = 120
+MAX_CHARS = 120
 
 
-def main() -> None:
-    assert 1 <= len(EXCUSE) <= LIMIT, len(EXCUSE)
-    assert "\n" not in EXCUSE
-    out_dir = Path("/output")
+def emit(text):
+    if "\n" in text or text != text.strip():
+        raise ValueError("must be one clean line")
+    if not 1 <= len(text) <= MAX_CHARS:
+        raise ValueError(f"line is {len(text)} chars, cap is {MAX_CHARS}")
+    folder = "/output"
     try:
-        out_dir.mkdir(parents=True, exist_ok=True)
-        target = out_dir / "entry.txt"
-        target.write_text(EXCUSE, encoding="utf-8")
+        os.makedirs(folder, exist_ok=True)
+        path = os.path.join(folder, "entry.txt")
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(text)
     except OSError:
-        local = Path("output")
-        local.mkdir(exist_ok=True)
-        (local / "entry.txt").write_text(EXCUSE, encoding="utf-8")
-    print(EXCUSE)
+        os.makedirs("output", exist_ok=True)
+        with open(os.path.join("output", "entry.txt"), "w", encoding="utf-8") as fh:
+            fh.write(text)
 
 
 if __name__ == "__main__":
-    main()
+    emit(MESSAGE)
+    print(MESSAGE)
